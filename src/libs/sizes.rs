@@ -1,35 +1,9 @@
-use std::sync::LazyLock;
-
 use crate::libs::{
-    constants::{CAPACITY_TABLE, MAX_VERSION, MIN_VERSION},
+    constants::{DATA_CAPACITY, MAX_VERSION, MIN_VERSION},
     corrections::ErrorCorrectionLevels,
     modes::{MODE_INDICATOR, QRModes, get_character_count_indicator, get_mode},
-    types::{DataCapacityMap, QRCodeVersion},
+    types::QRCodeVersion,
 };
-
-static DATA_CAPACITY: DataCapacityMap = LazyLock::new(|| {
-    use ErrorCorrectionLevels::*;
-    use QRModes::*;
-
-    [Low, Medium, Quartile, High]
-        .into_iter()
-        .enumerate()
-        .map(|(level_idx, level)| {
-            let modes = [Numeric, Alphanumeric, Byte]
-                .into_iter()
-                .enumerate()
-                .map(|(mode_idx, mode)| {
-                    let versions = (1u8..)
-                        .zip(CAPACITY_TABLE.iter())
-                        .map(|(version, rows)| (version, rows[level_idx][mode_idx]))
-                        .collect();
-                    (mode, versions)
-                })
-                .collect();
-            (level, modes)
-        })
-        .collect()
-});
 
 pub fn determine_smallest_size(
     input: &str,

@@ -1,6 +1,10 @@
 use std::{collections::HashMap, sync::LazyLock};
 
-use crate::libs::types::QRCodeVersion;
+use crate::libs::{
+    corrections::ErrorCorrectionLevels,
+    modes::QRModes,
+    types::{DataCapacityMap, QRCodeVersion},
+};
 
 pub const MIN_VERSION: QRCodeVersion = 1;
 pub const MAX_VERSION: QRCodeVersion = 40;
@@ -316,4 +320,28 @@ pub static ALPHANUMERIC_TABLE: LazyLock<HashMap<char, u8>> = LazyLock::new(|| {
         ('/', 43),
         (':', 44),
     ])
+});
+
+pub static DATA_CAPACITY: DataCapacityMap = LazyLock::new(|| {
+    use ErrorCorrectionLevels::*;
+    use QRModes::*;
+
+    [Low, Medium, Quartile, High]
+        .into_iter()
+        .enumerate()
+        .map(|(level_idx, level)| {
+            let modes = [Numeric, Alphanumeric, Byte]
+                .into_iter()
+                .enumerate()
+                .map(|(mode_idx, mode)| {
+                    let versions = (1u8..)
+                        .zip(CAPACITY_TABLE.iter())
+                        .map(|(version, rows)| (version, rows[level_idx][mode_idx]))
+                        .collect();
+                    (mode, versions)
+                })
+                .collect();
+            (level, modes)
+        })
+        .collect()
 });
