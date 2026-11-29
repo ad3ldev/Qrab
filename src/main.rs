@@ -1,10 +1,7 @@
-use crate::libs::{modes::get_mode, sizes::get_size};
+use crate::libs::{corrections::ErrorCorrectionLevels, sizes::determine_smallest_size};
 
 mod libs;
 
 fn main() {
-    println!("Hello, world! {}", get_size(42));
-    println!("mode is {:?}", get_mode("A42"));
-    println!("mode is {:?}", get_mode("42"));
-    println!("mode is {:?}", get_mode("a42"));
+    determine_smallest_size("HELLO WORLD", ErrorCorrectionLevels::Quartile);
 }

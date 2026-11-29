@@ -1,9 +1,8 @@
-use crate::libs::types::QRCodeVersionType;
+use crate::libs::types::QRCodeVersion;
 
-pub const MIN_VERSION: QRCodeVersionType = 1;
-pub const MAX_VERSION: QRCodeVersionType = 40;
-
-// [version - 1][L, M, Q, H][Numeric, Alphanumeric, Byte]
+pub const MIN_VERSION: QRCodeVersion = 1;
+pub const MAX_VERSION: QRCodeVersion = 40;
+// [version - 1][Low, Medium, Quartile, High][Numeric, Alphanumeric, Byte]
 pub const CAPACITY_TABLE: [[[u16; 3]; 4]; 40] = [
     // Version 1
     [[41, 25, 17], [34, 20, 14], [27, 16, 11], [17, 10, 7]],
