@@ -3,9 +3,8 @@ use std::sync::LazyLock;
 use crate::libs::{
     constants::{CAPACITY_TABLE, MAX_VERSION, MIN_VERSION},
     corrections::ErrorCorrectionLevels,
-    encoding::encode_numeric,
     modes::{MODE_INDICATOR, QRModes, get_character_count_indicator, get_mode},
-    types::DataCapacityMap,
+    types::{DataCapacityMap, QRCodeVersion},
 };
 
 static DATA_CAPACITY: DataCapacityMap = LazyLock::new(|| {
@@ -32,7 +31,10 @@ static DATA_CAPACITY: DataCapacityMap = LazyLock::new(|| {
         .collect()
 });
 
-pub fn determine_smallest_size(input: &str, error_correction_level: ErrorCorrectionLevels) {
+pub fn determine_smallest_size(
+    input: &str,
+    error_correction_level: ErrorCorrectionLevels,
+) -> (QRCodeVersion, &u8, u8, usize) {
     let mode = get_mode(input);
     let input_size = match mode {
         QRModes::Byte => input.len(),
@@ -48,16 +50,11 @@ pub fn determine_smallest_size(input: &str, error_correction_level: ErrorCorrect
         .unwrap();
 
     let mode_indicator = &MODE_INDICATOR[&mode];
-    let character_count_indicator = get_character_count_indicator(smallest_version, mode.clone());
-    println!("Version {}", smallest_version);
-    println!("Mode Indicator {:04b}", mode_indicator);
-    println!(
-        "Character Count Indicator {:0width$b}",
+    let character_count_indicator = get_character_count_indicator(smallest_version, mode);
+    (
+        smallest_version,
+        mode_indicator,
+        character_count_indicator,
         input_size,
-        width = usize::from(character_count_indicator)
-    );
-    match mode {
-        QRModes::Numeric => encode_numeric(input),
-        _ => println!("Not Implemented Yet"),
-    };
+    )
 }
