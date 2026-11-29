@@ -1,5 +1,5 @@
 use crate::libs::{
-    constants::{DATA_CAPACITY, MAX_VERSION, MIN_VERSION},
+    constants::{DATA_CAPACITY, ERROR_CORRECTION_TABLE, MAX_VERSION, MIN_VERSION},
     corrections::ErrorCorrectionLevels,
     modes::{MODE_INDICATOR, QRModes, get_character_count_indicator, get_mode},
     types::QRCodeVersion,
@@ -31,4 +31,12 @@ pub fn determine_smallest_size(
         character_count_indicator,
         input_size,
     )
+}
+
+pub fn get_total_bits(
+    error_correction_level: ErrorCorrectionLevels,
+    version: QRCodeVersion,
+) -> u32 {
+    let bits = ERROR_CORRECTION_TABLE[&error_correction_level][&version];
+    (bits * 8).into()
 }
